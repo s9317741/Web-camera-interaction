@@ -1,0 +1,21 @@
+name: Test
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      # The tests only cover src/core, so OpenCV is not needed.
+      - run: cmake -S . -B build -DWEBCAM_BUILD_APP=OFF
+      - run: cmake --build build -j
+      - run: ctest --test-dir build --output-on-failure
